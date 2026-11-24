@@ -48,9 +48,7 @@
 #include "gfx.h"
 #include "scene_gate.h"
 #include "swirl.h"
-#ifdef DKR_AICAFLOW
 #include "audio_aicaflow.h"
-#endif
 
 #include <ultra64.h>
 
@@ -478,9 +476,7 @@ int pc_swirl_render(Object *obj, ObjectModel *model, Gfx **dl, s32 opacity) {
     sOpacity = opacity < 0 ? 0 : opacity > 255 ? 255 : opacity;
     if (sChimeVisit != pc_scene_visit()) {
         sChimeVisit = pc_scene_visit();
-#ifdef DKR_AICAFLOW
         dkr_afx_chime_play();
-#endif
     }
     gDPNoOpTag((*dl)++, PC_SWIRL_TAG);
     return 1;

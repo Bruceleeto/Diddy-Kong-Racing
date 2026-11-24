@@ -7,9 +7,7 @@
 
 extern void pc_retrace_reset(void);
 extern void frame_interp_reset(void);
-#ifdef DKR_AICAFLOW
 extern void dkr_afx_scene_hold(int held);
-#endif
 
 extern void pc_texture_load_report(unsigned int sceneMs);
 extern void pc_texture_scene_load(int level);
@@ -91,9 +89,7 @@ void pc_scene_loading(int level) {
     pc_asset_scene_load(level);
     // The scene's textures first, in one pass, before the game asks for any.
     pc_texture_scene_load(level);
-#ifdef DKR_AICAFLOW
     dkr_afx_scene_hold(1);
-#endif
 }
 
 void pc_scene_ready(void) {
@@ -129,9 +125,7 @@ void pc_scene_frame_shown(void) {
         return;
     }
     sAwaitingFrame = 0;
-#ifdef DKR_AICAFLOW
     dkr_afx_scene_hold(0);
-#endif
     sSceneReady = 1;
     sOpeningFrame = 1;
 }
