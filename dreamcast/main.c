@@ -43,6 +43,12 @@ static OSThread sHostThread;
 #define PC_MAX_UPDATE_RATE 6   // don't let a debugger pause become a huge skip
 // Video fields per game frame: FRAME_FIELDS, or the debug menu's Framerate.
 static s32 sFrameFields = PC_LOGIC_UPDATE_RATE;
+#ifndef DKR_DRIFT_TRACE
+#define DKR_DRIFT_TRACE 0
+#endif
+#if DKR_DRIFT_TRACE
+extern void pc_drift_trace_frame(void);
+#endif
 
 // ---------------------------------------------------------------------------
 // Frame profile (GFX_PROFILE=1): where a frame's time goes and how much
@@ -573,7 +579,14 @@ s32 pc_retrace_wait(void) {
 #endif
     sLastVbl += (u32) periods;
     vmu_anim_update(); // dreamcast/vmu_anim.c: the next frame on every VMU screen
+#if DKR_DRIFT_TRACE
+    // dreamcast/drift_trace.c: log this frame, and step the game the same time
+    // every frame, so a run does not depend on which frames were late.
+    pc_drift_trace_frame();
+    return sFrameFields;
+#else
     return periods;
+#endif
 }
 #else
 s32 pc_retrace_wait(void) {

@@ -313,7 +313,7 @@ s32 resolve_collisions(Vec3f *origin, Vec3f *target, f32 *radius, s8 *surface, s
                     B = collisionPlanes[facet->basePlaneIndex * 4 + 1];
                     C = collisionPlanes[facet->basePlaneIndex * 4 + 2];
                     D = collisionPlanes[facet->basePlaneIndex * 4 + 3];
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
                     shz_vec2_t dot = shz_vec4_dot2(shz_vec4_deref(&collisionPlanes[facet->basePlaneIndex * 4]),
                                                    shz_vec3_vec4(shz_vec3_deref(target), 1.0f),
                                                    shz_vec3_vec4(shz_vec3_deref(origin), 1.0f));
@@ -328,7 +328,7 @@ s32 resolve_collisions(Vec3f *origin, Vec3f *target, f32 *radius, s8 *surface, s
                         diffX = target->x - origin->x;
                         diffY = target->y - origin->y;
                         diffZ = target->z - origin->z;
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
                         intersectionFactor = shz_divf_fsrra(originDist, originDist - targetDist);
 #else
                        if (targetDist != originDist) {
@@ -358,7 +358,7 @@ s32 resolve_collisions(Vec3f *origin, Vec3f *target, f32 *radius, s8 *surface, s
                             B1 = collisionPlanes[edgeBisectorPlane * 4 + 1];
                             C1 = collisionPlanes[edgeBisectorPlane * 4 + 2];
                             D1 = collisionPlanes[edgeBisectorPlane * 4 + 3];
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
                             dist = shz_dot8f(intersectionPointX, intersectionPointY, intersectionPointZ, 1.0f,
                                              A1,                 B1,                 C1,                 D1);
 #else
@@ -378,7 +378,7 @@ s32 resolve_collisions(Vec3f *origin, Vec3f *target, f32 *radius, s8 *surface, s
                                 gCollisionMode == COLLISION_MODE_DEFAULT) {
                                 // Push up vertically if slope is gentle and not stone
                                 outX = target->x;
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
                                 outY = shz_divf_fsrra(*radius - (target->x * A + target->z * C + D), B);
 #else
                                 outY = (*radius - (target->x * A + target->z * C + D)) / B;
@@ -450,7 +450,7 @@ s32 resolve_collisions(Vec3f *origin, Vec3f *target, f32 *radius, s8 *surface, s
                     B = collisionPlanes[facet->basePlaneIndex * 4 + 1];
                     C = collisionPlanes[facet->basePlaneIndex * 4 + 2];
                     D = collisionPlanes[facet->basePlaneIndex * 4 + 3];
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
                     targetDist = shz_dot8f(target->x, target->y, target->z, 1.0f,
                                            A,         B,         C,         D) - *radius;
 #else
@@ -472,7 +472,7 @@ s32 resolve_collisions(Vec3f *origin, Vec3f *target, f32 *radius, s8 *surface, s
                             B1 = collisionPlanes[edgePlaneIndex * 4 + 1];
                             C1 = collisionPlanes[edgePlaneIndex * 4 + 2];
                             D1 = collisionPlanes[edgePlaneIndex * 4 + 3];
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
                             dist = shz_dot8f(target->x, target->y, target->z, 1.0f,
                                              A1,        B1,        C1,        D1);
 #else

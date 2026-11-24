@@ -99,6 +99,12 @@ TWIDDLE ?= 1
 CUTOUT_1555 ?= 1
 # Return to the loader after this many seconds; 0 runs until reset.
 AUTO_EXIT_SECONDS ?= 0
+# The drift test (dreamcast/drift_trace.c): 1 steps the game a fixed time per
+# frame and logs every racer once a second (DRIFT lines).
+DRIFT_TRACE ?= 0
+# 1 does the game's math (angles, sines, collision, matrices) with the N64's
+# tables and plain C instead of SH4ZAM; for comparing the two with DRIFT_TRACE.
+EXACT_MATH ?= 0
 
 # Seed the RAM-backed EEPROM with the 100%-completion image in
 # include/eeprom_preset.h (slots 1 and 2 complete) instead of erased 0xFF.

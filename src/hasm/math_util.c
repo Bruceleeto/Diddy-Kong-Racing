@@ -17,7 +17,7 @@ u8 gIntDisFlag;
 s32 gCurrentRNGSeed = 0x5141564D; // Official Name: rngSeed ('QAVM')
 s32 gPrevRNGSeed = 0x5141564D;
 
-#ifndef TARGET_DC // 
+#if !defined(TARGET_DC) || DKR_EXACT_MATH // 
 /* 1025 unsigned 16-bit values, 0-1024, quarter-turn (0-90 degree) sine lookup table. */
 u16 gSineTable[1025] = {
     0x0000, 0x0032, 0x0065, 0x0097, 0x00C9, 0x00FB, 0x012E, 0x0160, 0x0192, 0x01C4, 0x01F7, 0x0229, 0x025B, 0x028D, 0x02C0,
@@ -251,7 +251,7 @@ void mtxf_to_mtxs(MtxF *mf, MtxS *mi) {
  * Official name: mathMtxXFMF
  */
 void mtxf_transform_point(float mf[4][4], float x, float y, float z, float *ox, float *oy, float *oz) {
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
     shz_vec3_t out = shz_mat4x4_transform_point3((const shz_mat4x4_t*)mf, shz_vec3_init(x, y, z));
     *ox = out.x;
     *oy = out.y;
@@ -271,7 +271,7 @@ void mtxf_transform_point(float mf[4][4], float x, float y, float z, float *ox, 
  * Official name: mathMtxFastXFMF
  */
 void mtxf_transform_dir(MtxF *mf, Vec3f *in, Vec3f *out) {
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
     *(SHZ_ALIASING shz_vec3_t*)out =
             shz_mat4x4_transform_vec3((const shz_mat4x4_t*)mf,
                                        *(SHZ_ALIASING const shz_vec3_t*)in);
@@ -290,7 +290,7 @@ void mtxf_transform_dir(MtxF *mf, Vec3f *in, Vec3f *out) {
  * Official name: mathMtxCatF
  */
 void mtxf_mul(MtxF *mat1, MtxF *mat2, MtxF *output) {
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
     shz_mat4x4_mult((shz_mat4x4_t*)output,
                     (const shz_mat4x4_t*)mat2,
                     (const shz_mat4x4_t*)mat1);
@@ -323,7 +323,7 @@ void mtxf_to_mtx(MtxF *mf, Mtx *m) {
     // raw — same 64 bytes, no FTOFIX32, no *0x10000, no bit-shuffle, no precision
     // loss. Every non-float build keeps the fixed pack below so the N64 ROM stays
     // a bit-exact oracle.
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
     shz_mat4x4_copy((shz_mat4x4_t *) m, (const shz_mat4x4_t *) mf); // paired fmov.d
 #else
     __builtin_memcpy(m, mf, sizeof(*mf));
@@ -472,7 +472,7 @@ void xmtrx_apply_transform(ObjectTransform *trans) {
  * 5. Translation
  */
 void mtxf_from_transform(MtxF *mtx, ObjectTransform *trans) {
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
     xmtrx_init_transform(trans);
     shz_xmtrx_store_4x4((shz_mat4x4_t*)*mtx);
 #else
@@ -569,7 +569,7 @@ void xmtrx_apply_inverse_transform(ObjectTransform *trans) {
  * Official Name: mathRpyXyzMtx
  */
 void mtxf_from_inverse_transform(MtxF *mtx, ObjectTransform *trans) {
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
     xmtrx_init_inverse_transform(trans);
     shz_xmtrx_store_4x4((shz_mat4x4_t*)*mtx);
 #else
@@ -619,7 +619,7 @@ void mtxf_from_inverse_transform(MtxF *mtx, ObjectTransform *trans) {
  * while preserving their upright orientation.
  */
 void mtxf_billboard(MtxF *mtx, s32 angle, f32 scale, f32 scaleY) {
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
     shz_xmtrx_init_scale(scale, scale, scale);
     shz_xmtrx_rotate_z_u16(angle);
     shz_xmtrx_store_4x4((shz_mat4x4_t*)*mtx);
@@ -819,7 +819,7 @@ s32 tri2d_xz_contains_point(s32 x, s32 z, Vec3s *pointA, Vec3s *pointB, Vec3s *p
  * Official Name: mathTranslateMtx
  */
 void mtxf_from_translation(MtxF *mtx, f32 x, f32 y, f32 z) {
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
     shz_mat4x4_init_translation((shz_mat4x4_t*)mtx, x, y, z);
 #else
     s32 i, j;
@@ -845,7 +845,7 @@ void mtxf_from_translation(MtxF *mtx, f32 x, f32 y, f32 z) {
  * Official Name: mathScaleMtx
  */
 void mtxf_from_scale(MtxF *mtx, f32 scaleX, f32 scaleY, f32 scaleZ) {
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
     shz_mat4x4_init_scale((shz_mat4x4_t*)mtx, scaleX, scaleY, scaleZ);
 #else
     s32 i, j;
@@ -864,7 +864,7 @@ void mtxf_from_scale(MtxF *mtx, f32 scaleX, f32 scaleY, f32 scaleZ) {
 #endif
 }
 
-#ifndef TARGET_DC
+#if !defined(TARGET_DC) || DKR_EXACT_MATH
 // Blatantly stolen from SM64 :)
 static u16 atan2_lookup(f32 y, f32 x) {
     u16 ret;
@@ -888,7 +888,7 @@ static u16 atan2_lookup(f32 y, f32 x) {
 #endif
 
 s32 atan2s(s32 xDelta, s32 zDelta) {
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
     // Angle from +z toward +x == atan2(x, z). shz_atan2f returns radians in
     // (-PI, PI]; SHZ_FSCA_RAD_FACTOR (0x10000 / 2*PI) converts to brad. Cast
     // through s32 so the negative-angle wrap is defined before the u16 fold.
@@ -937,7 +937,7 @@ s32 atan2s(s32 xDelta, s32 zDelta) {
 }
 
 u16 arctan2_f(f32 y, f32 x) {
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
     // Same brad conversion as atan2s; the *255 scaling the N64 path uses only
     // cancels inside the ratio, so it is dropped here.
     return (u16) (s32) (shz_atan2f(y, x) * SHZ_FSCA_RAD_FACTOR);
@@ -1048,7 +1048,7 @@ f32 area_triangle_2d(f32 x0, f32 z0, f32 x1, f32 z1, f32 x2, f32 z2) {
 
 void dmacopy_doubleword(void *src, void *dst, u32 end) {
     s32 size = end - (u32) dst;
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
     shz_memcpy(dst, src, size);
 #else
     memcpy(dst, src, size);
@@ -1061,7 +1061,7 @@ void dmacopy_doubleword(void *src, void *dst, u32 end) {
  * Official Name: mathSinInterp
  */
 s32 sins_s16(s16 angle) {
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
     // FSCA's 16-bit angle == DKR's binary angle; scale back to 16.16 fixed.
     return (s32) (shz_sincosu16((u16) angle).sin * 65536.0f);
 #else
@@ -1098,7 +1098,7 @@ s32 coss_s16(s16 angle) {
  * Floating-point wrapper around sins_s16, normalized to [-1.0, 1.0].
  */
 f32 sins_f(s16 angle) {
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
     return shz_sincosu16((u16) angle).sin;
 #else
     return (f32) sins_s16(angle) * (1.0f / 0x10000);
@@ -1109,7 +1109,7 @@ f32 sins_f(s16 angle) {
  * Floating-point wrapper around coss_s16, normalized to [-1.0, 1.0].
  */
 f32 coss_f(s16 angle) {
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
     return shz_sincosu16((u16) angle).cos;
 #else
     return (f32) coss_s16(angle) * (1.0f / 0x10000);
@@ -1121,7 +1121,7 @@ f32 coss_f(s16 angle) {
  * Official Name: mathSin
  */
 s32 sins_2(s16 angle) {
-#ifdef TARGET_DC
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
     return (s32) (shz_sincosu16((u16) angle).sin * 65536.0f);
 #else
     u32 a0 = (u16) angle;
