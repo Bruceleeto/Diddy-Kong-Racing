@@ -108,8 +108,8 @@ EXACT_MATH ?= 0
 
 # Seed the RAM-backed EEPROM with the 100%-completion image in
 # include/eeprom_preset.h (slots 1 and 2 complete) instead of erased 0xFF.
-# On by default; disable with: make -f Makefile.dc EEPROM_PRESET_100=0
-EEPROM_PRESET_100 ?= 1
+# Off by default, so a first save is not a 100% one; for tests: make -f Makefile.dc EEPROM_PRESET_100=1
+EEPROM_PRESET_100 ?= 0
 # sh4zam's backend; SHZ_SW is the portable C one, built without fast math.
 SHZ_BACKEND ?= SHZ_SH4
 FAST_MATH ?= -fno-fast-math
