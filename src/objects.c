@@ -4164,11 +4164,6 @@ void set_temp_model_transforms(Object *obj) {
                 modInstList--;
             }
 
-            // 🟢 ELIMINAR CONITOS: Forzar siempre el modelo 3D en alta calidad a cualquier distancia:
-            if (obj->behaviorId != BHV_TIMETRIAL_GHOST) {
-                modelIndex = firstNonEmptyModelIndex;
-            }
-
             if (modelIndex < firstNonEmptyModelIndex) {
                 modelIndex = firstNonEmptyModelIndex;
             }
