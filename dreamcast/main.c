@@ -43,6 +43,12 @@ static OSThread sHostThread;
 #define PC_MAX_UPDATE_RATE 6   // don't let a debugger pause become a huge skip
 // Video fields per game frame: FRAME_FIELDS, or the debug menu's Framerate.
 static s32 sFrameFields = PC_LOGIC_UPDATE_RATE;
+#ifndef DKR_DRIFT_TRACE
+#define DKR_DRIFT_TRACE 0
+#endif
+#if DKR_DRIFT_TRACE
+extern void pc_drift_trace_frame(void);
+#endif
 
 // ---------------------------------------------------------------------------
 // Frame profile (GFX_PROFILE=1): where a frame's time goes and how much
@@ -573,7 +579,14 @@ s32 pc_retrace_wait(void) {
 #endif
     sLastVbl += (u32) periods;
     vmu_anim_update(); // dreamcast/vmu_anim.c: the next frame on every VMU screen
+#if DKR_DRIFT_TRACE
+    // dreamcast/drift_trace.c: log this frame, and step the game the same time
+    // every frame, so a run does not depend on which frames were late.
+    pc_drift_trace_frame();
+    return sFrameFields;
+#else
     return periods;
+#endif
 }
 #else
 s32 pc_retrace_wait(void) {
@@ -3496,7 +3509,6 @@ static const char *const sDebugFsaaModes[] = { "Off", "Always", "Curated" };
 extern int gFsaaMode;
 #endif
 
-#ifdef DKR_AICAFLOW
 #include "audio_aicaflow.h"
 // In the order of DKR_REVERB_OFF..DKR_REVERB_STRONG (dreamcast/audio_aicaflow.h).
 static const char *const sDebugReverbLevels[] = { "Off", "Faint", "Normal", "Strong" };
@@ -3506,7 +3518,6 @@ static void debug_reverb_changed(enj_menu_row_t *row, void *data) {
     (void) data;
     dkr_afx_reverb_level(gDkrReverbLevel);
 }
-#endif
 
 static void debug_frame_rate_changed(enj_menu_row_t *row, void *data) {
     extern void frame_interp_realign(void);
@@ -3533,13 +3544,11 @@ static enj_menu_row_t sDebugRows[] = {
       .help = "The frame rate in the top right corner.",
       .type = ENJ_MENU_CHOICE,
       .choice = { .value = &gShowFps, .labels = sDebugOffOn, .count = 2 } },
-#ifdef DKR_AICAFLOW
     { .name = "Reverb",
       .help = "The room reverb on music and sounds. Faint is the old level; Strong can saturate on very loud passages.",
       .type = ENJ_MENU_CHOICE,
       .choice = { .value = &gDkrReverbLevel, .labels = sDebugReverbLevels, .count = DKR_REVERB_LEVELS },
       .on_change = debug_reverb_changed },
-#endif
 };
 
 static void debug_menu_behind(void *data) {
