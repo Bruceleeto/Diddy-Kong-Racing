@@ -4,6 +4,9 @@
 #include <stdint.h>
 
 int dkr_afx_init(void);
+/* AICAflow's splash screen (dreamcast/splash.c). dkr_afx_init plays it once,
+ * right after afx_init, when DKR_SPLASH is 1. */
+void dkr_splash(void);
 void dkr_afx_update(void);
 /* The game thread, once a frame, holding no lock: loads requested unplanned sounds. */
 void dkr_afx_frame(void);

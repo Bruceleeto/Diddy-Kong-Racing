@@ -877,6 +877,10 @@ int dkr_afx_init(void) {
     uint64_t init_started = timer_us_gettime64();
     result = afx_init(firmware, sizeof(firmware));
     benchmark_init(init_started);
+#if DKR_SPLASH
+    /* Before the end callback: the splash's own flow ends without DKR seeing it. */
+    if (!result) dkr_splash();
+#endif
     if (!result) afx_set_end_callback(on_instance_end, NULL);
     /* Permanent assets load first and are never freed, so they stay contiguous
      * below the space the build plans for each level. */

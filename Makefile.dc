@@ -22,6 +22,7 @@ endif
 endif
 
 AICAFLOW_ROOT := third_party/aicaflow
+AICAFLOW_SPLASH_LIB := $(AICAFLOW_ROOT)/driver/splash/libaicaflow_splash.a
 AICAFORGE_ROOT := $(AICAFLOW_ROOT)/dependencies/AICAforge
 AICAFORGE_BIN := $(AICAFORGE_ROOT)/build
 AICAFLOW_BENCHMARK ?= 0
@@ -99,6 +100,9 @@ TWIDDLE ?= 1
 CUTOUT_1555 ?= 1
 # Return to the loader after this many seconds; 0 runs until reset.
 AUTO_EXIT_SECONDS ?= 0
+# 1 plays AICAflow's splash screen (third_party/aicaflow/driver/splash) once
+# at boot, before the game's own logos: about 7.7 s, START or A skips it.
+SPLASH ?= 1
 # The drift test (dreamcast/drift_trace.c): 1 steps the game a fixed time per
 # frame and logs every racer once a second (DRIFT lines).
 DRIFT_TRACE ?= 0
@@ -318,6 +322,15 @@ $(AICAFLOW_ROOT)/driver/sh4/libaicaflow_host.a: \
 	$(wildcard $(AICAFLOW_ROOT)/driver/sh4/src/*.[ch] $(AICAFLOW_ROOT)/driver/sh4/include/aicaflow/*.h $(AICAFLOW_ROOT)/driver/include/aicaflow/*.h $(AICAFLOW_ROOT)/driver/format/include/aicaflow/*.h) \
 	$(AICAFLOW_ROOT)/driver/format/src/codec.c $(AICAFLOW_ROOT)/driver/sh4/Makefile
 	$(MAKE) -C $(dir $@)
+
+$(AICAFLOW_SPLASH_LIB): \
+	$(wildcard $(AICAFLOW_ROOT)/driver/splash/src/*.[ch] $(AICAFLOW_ROOT)/driver/splash/include/aicaflow/*.h $(AICAFLOW_ROOT)/driver/splash/generated/*.[ch]) \
+	$(AICAFLOW_ROOT)/driver/splash/Makefile
+	$(MAKE) -C $(dir $@)
+
+ifeq ($(SPLASH),1)
+$(BUILD)/dreamcast/splash.o: $(AICAFLOW_SPLASH_LIB)
+endif
 
 # AICAflow pins AICAforge with update = none, so a recursive clone leaves it
 # out; fetch it the way AICAflow's own Makefile does.
