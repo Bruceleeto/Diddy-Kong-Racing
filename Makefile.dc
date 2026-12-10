@@ -117,6 +117,7 @@ EEPROM_PRESET_100 ?= 0
 # sh4zam's backend; SHZ_SW is the portable C one, built without fast math.
 SHZ_BACKEND ?= SHZ_SH4
 FAST_MATH ?= -fno-fast-math
+KOS_LDFLAGS += -lsh4zam
 
 # How the port is compiled and linked: local.cfg.mk, read by enDjinn's
 # base_link.mk.

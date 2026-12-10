@@ -47,7 +47,22 @@
 #endif
 
 // Use built-in pseudocode where possible in NON_MATCHING builds
-#if defined(__GNUC__) && !defined(CC_CHECK)
+#if defined(__GNUC__) && !defined(CC_CHECK) && defined(TARGET_DC) && !DKR_EXACT_MATH
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <sh4zam/shz_scalar.h>
+#include <sh4zam/shz_mem.h>
+#define memcpy      shz_memcpy
+#define memmove     shz_memmove
+#define abs(x)      __builtin_abs(x)
+#define fabsf(x)    shz_fabsf(x)
+#define sqrtf(f)    shz_sqrtf(f)
+#undef ABS
+#undef ABSF
+#define ABS(x)      __builtin_abs(x)
+#define ABSF(x)     shz_fabsf(x)
+#elif defined(__GNUC__) && !defined(CC_CHECK)
 #define abs(x)      __builtin_abs(x)
 #define fabsf(x)    __builtin_fabsf(x)
 #define sqrtf(f)    __builtin_sqrtf(f)

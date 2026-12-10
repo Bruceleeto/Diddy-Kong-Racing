@@ -94,6 +94,7 @@ ENJ_CFLAGS := \
 ifeq ($(SHP),1)
 ENJ_CFLAGS += -DSHP_ENABLE -I$(SHP_ROOT)/sampler
 endif
+$(BUILD)/src/%.o $(BUILD)/libultra/%.o $(BUILD)/dreamcast/%.o: ENJ_CFLAGS += -include include/macros.h
 
 # --- Linking -----------------------------------------------------------------
 # LTO runs at link time, so the link gets the optimisation and code flags too.
