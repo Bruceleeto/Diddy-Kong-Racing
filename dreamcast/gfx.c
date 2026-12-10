@@ -249,6 +249,15 @@ void pc_fsaa_set(int on) {
     }
 }
 
+/**
+ * AICAflow's splash (dreamcast/splash.c) left its own background colour and fog
+ * table in the PVR: back to black, and the fog table is set again when next used.
+ */
+void pc_gfx_after_splash(void) {
+    pvr_set_bg_color(0.0f, 0.0f, 0.0f);
+    sFogTableRgb = 0xFFFFFFFFu;
+}
+
 void gfx_window_init(int width, int height, int scale) {
     pvr_init_params_t params = {
         // OP, OP_MOD, TR, TR_MOD, PT. The PT bin has to be open for the

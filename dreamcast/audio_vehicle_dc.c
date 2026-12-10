@@ -14,7 +14,7 @@
 #include "racer.h"
 #include "types.h"
 
-#include <sh4zam/shz_sh4zam.h>
+#include <math.h>
 
 /************ .data ************/
 
@@ -752,7 +752,9 @@ void racer_sound_doppler_effect(Object *observerObj, Camera *camera, Object *sou
 
         // Now things get weird...
         // First, convert the base pitch to cents (logarithmic scale).
-        cents = shz_logf(gRacerSound->basePitch[0]) * 1731.23404f; // 1200 / ln(2)
+        // libm logf: shz_logf is up to 0.04 off in ln, which put other racers'
+        // engines up to 69 cents off pitch with no relative motion.
+        cents = logf(gRacerSound->basePitch[0]) * 1731.23404f; // 1200 / ln(2)
 
         // Then scale the cents using (70 + v) / (70 - v), which is incorrect.
         // Cents are logarithmic and shouldn't be scaled like this.

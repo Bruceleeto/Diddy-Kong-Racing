@@ -339,6 +339,12 @@ static void pc_assets_init(void) {
 #endif
 }
 
+/** Opens the asset files and reads the resident sections now; the splash's
+ * loader thread (dreamcast/splash.c) calls it while the logo plays. */
+void pc_assets_preload(void) {
+    pc_assets_init();
+}
+
 u32 pc_asset_lut_size(void) {
     pc_assets_init();
     return sAssetLutSize;

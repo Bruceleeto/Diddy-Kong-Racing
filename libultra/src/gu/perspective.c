@@ -13,6 +13,9 @@
 
 #include "guint.h"
 #include <ultratypes.h>
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
+#include <sh4zam/shz_trig.h>
+#endif
 
 void guPerspectiveF(float mf[4][4], u16 *perspNorm, float fovy, float aspect, float near, float far, float scale)
 {
@@ -22,7 +25,14 @@ void guPerspectiveF(float mf[4][4], u16 *perspNorm, float fovy, float aspect, fl
 	guMtxIdentF(mf);
 
 	fovy *= 3.1415926 / 180.0;
+#if defined(TARGET_DC) && !DKR_EXACT_MATH
+	{
+		shz_sincos_t sc = shz_sincosf(fovy/2);
+		cot = sc.cos / sc.sin;
+	}
+#else
 	cot = cosf (fovy/2) / sinf (fovy/2);
+#endif
 
 	mf[0][0] = cot / aspect;
 	mf[1][1] = cot;
